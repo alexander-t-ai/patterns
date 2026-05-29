@@ -1,0 +1,57 @@
+Online Image Generator — Specification
+=======================================
+
+Purpose
+-------
+A browser-based tool for generating simple textures for video games.
+The user selects a template, tweaks its settings, previews the result live,
+and downloads it as a PNG file.
+
+Platform
+--------
+Static HTML application. No JavaScript frameworks. Runs directly from the
+filesystem (file://) or served via Docker + nginx.
+
+Files
+-----
+index.html        Page structure
+style.css         Minimal styles
+app.js            All application logic and template registry
+Dockerfile        Serves static files with nginx:alpine
+docker-compose.yml  Runs the app on http://localhost:8080
+
+Running
+-------
+Option A: Open index.html directly in a browser.
+Option B: docker compose up  →  http://localhost:8080
+
+UI
+--
+- Template selector (dropdown) — populated automatically from the template registry
+- Controls panel — built dynamically per selected template
+- Preview canvas — 512x512 pixels, updates live on any control change
+- Save PNG button — downloads the canvas as texture.png at full 512x512 resolution
+
+Template Registry
+-----------------
+Templates are plain JS objects in the TEMPLATES array in app.js.
+Each template has:
+
+  id        Unique string identifier
+  name      Display name shown in the dropdown
+  controls  Array of control descriptors (see below)
+  render    Function(canvas, settings) that draws to the canvas
+
+Supported control types:
+  range     A slider. Fields: id, label, min, max, default.
+
+Adding a new template requires only adding one object to TEMPLATES.
+No other code changes are needed.
+
+Templates
+---------
+Checker
+  A black and white checker pattern.
+  Controls:
+    Grid size  (range, 1–20, default 10)
+  Output: 512x512 PNG, filename: texture.png
